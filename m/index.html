@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
 <title>РОДИННИЙ КОД: Нова гра</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -389,6 +390,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .chq.good{border-color:var(--teal);background:rgba(45,226,208,.18);box-shadow:0 0 14px #2de2d055}
 .chq .wh{flex-direction:row;gap:6px}.chq .wh [data-dn]{order:0}.chq .wh .d{order:1;width:46px;height:46px;font-size:30px}.chq .wh [data-u]{order:2}.chq .wh button{width:40px;height:40px;font-size:16px}
 
+
+/* карта: мітки не обрізаються зверху, радар зліва внизу */
+#pins{position:absolute;left:0;right:0;top:112px;bottom:16px}
+#mapwrap{height:min(620px,calc(100vh - 176px));min-height:340px}
+#mini{right:auto;left:14px}
+
+/* лічильник листків «5 / 16» — завжди в один рядок */
+.pill{white-space:nowrap;flex:none}
 /* ===== МОБІЛЬНА ВЕРСІЯ (тільки телефони; десктоп без змін) ===== */
 @media (max-width:700px){
   #hud{flex-wrap:nowrap;gap:5px;padding:6px 6px 0;align-items:center}
@@ -404,6 +413,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   .slot{flex:none;width:36px;height:36px;font-size:18px}
   .slot:hover::after{display:none}
   #toast{top:58px;font-size:12px;padding:8px 14px}
+  /* карта: менші мітки */
+  #pins{top:84px;bottom:12px}
+  .pin .ic{width:46px;height:46px}.pin .ic b{font-size:21px}.pin .lb{margin-top:6px;font-size:10px;padding:3px 8px}.pin .pr{font-size:10px}
+  #mini{width:70px;height:70px}
   /* локація: 2 колонки, скрол усього екрана */
   .grid{grid-template-columns:1fr 1fr;gap:8px;max-height:none;overflow:visible;padding:2px}
   .mc .tx{padding:7px 8px}.mc .tx b{font-size:11.5px;line-height:1.2}.mc .tx span{font-size:11px}
@@ -412,8 +425,8 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   /* вікно місії */
   #overlay{padding:6px}
   .modal{max-height:calc(100dvh - 12px);border-radius:12px}
-  .scene{max-height:24vh}
-  .modal>.btn.ghost{top:8px!important;right:8px!important;padding:6px 12px!important;font-size:11px!important}
+  .scene{aspect-ratio:auto;height:min(26vh,56vw);max-height:none}
+  .modal>.btn.ghost{top:8px!important;left:8px!important;padding:6px 12px!important;font-size:11px!important}
   .say{gap:9px}.say .av{width:38px;height:38px}
   .say .bub{padding:9px 12px;font-size:15px}
   .rp{padding:10px 12px;font-size:14px}
@@ -468,6 +481,16 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
   .cine .cextra{top:12vh;width:min(380px,46vw)}
   .cine .say .bub{font-size:15px;min-height:0}
 }
+
+/* пройдена місія: неактивна, з великою галочкою */
+.mc.done{cursor:default}
+.mc.done:hover{transform:none;border-color:var(--teal);box-shadow:none}
+.mc.done .im::after{background:linear-gradient(180deg,rgba(14,6,30,.38),rgba(14,6,30,.55) 60%,#000a)}
+.mc.done .im::before{content:"✓";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;line-height:1;font-size:clamp(48px,10vw,80px);font-weight:800;background:linear-gradient(135deg,#ff5a7a 0%,#ff2d8f 55%,#ff1fa8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 14px rgba(255,45,143,.75)) drop-shadow(0 2px 0 rgba(40,0,30,.6))}
+.mc.done .st{filter:none}
+
+/* плашка «НОВА» — чисто червона */
+.mc:not(.done) .st{background:#94142a;color:#fff;box-shadow:0 0 0 1px #ffffff40 inset}
 </style>
 </head>
 <body>
@@ -607,10 +630,10 @@ const LEAVES=[
 ];
 const ZONES=[
  {id:'home',ic:'🏠',n:'Дім',sub:'Рівень 1 · тато, мама, брат, дядя Андрій',x:19,y:62,need:null},
- {id:'work',ic:'🏭',n:'Робочі зміни',sub:'Рівень 2 · бабусі й дідусі',x:42,y:34,need:'home'},
- {id:'time',ic:'⏳',n:'Машина часу',sub:'Рівень 3 · прабабусі й прадідусі',x:72,y:58,need:'work'},
- {id:'season',ic:'🎄',n:'Побічні місії',sub:'Свята й традиції',x:82,y:30,need:'home'},
- {id:'tree',ic:'🌳',n:'Дерево',sub:'Фінал',x:50,y:78,need:'time',final:true}
+ {id:'work',ic:'🏭',n:'Робочі зміни',sub:'Рівень 2 · бабусі й дідусі',x:42,y:24,need:'home'},
+ {id:'time',ic:'⏳',n:'Машина часу',sub:'Рівень 3 · прабабусі й прадідусі',x:66,y:80,need:'work'},
+ {id:'season',ic:'🎄',n:'Побічні місії',sub:'Свята й традиції',x:86,y:38,need:'home'},
+ {id:'tree',ic:'🌳',n:'Дерево',sub:'Фінал',x:44,y:88,need:'time',final:true}
 ];
 const STATNAME={res:'Стійкість',ear:'Чуйність',hands:'Золоті руки',grat:'Вдячність'};
 /* У кожної місії 3 варіанти відповіді: [текст, шкала бонусу, відповідь персонажа]. Бонус +2 до шкали, один раз за місію. */
@@ -728,7 +751,18 @@ const zoneOpen=z=>{const zz=ZONES.find(x=>x.id===z);return !zz.need||zoneDone(zz
 
 /* ---------------- SOUND ---------------- */
 let AC=null;
-function tone(f,d=.12,type='square',v=.06,when=0,slide=0){if(!S.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;const t=AC.currentTime+when;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function tone(f,d=.12,type='square',v=.06,when=0,slide=0){if(!S.snd)return;if(!AC&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;const t=AC.currentTime+when;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+/* мобільний звук: розблокувати аудіо першим дотиком (один раз) */
+let audioOk=false;
+function audioUnlock(){if(audioOk)return;audioOk=true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});
+    const b=AC.createBuffer(1,1,22050),src=AC.createBufferSource();src.buffer=b;src.connect(AC.destination);src.start(0)}catch(e){}}
+addEventListener('pointerdown',audioUnlock,{once:true,passive:true});addEventListener('touchstart',audioUnlock,{once:true,passive:true});
+document.addEventListener('visibilitychange',()=>{try{if(!document.hidden&&AC&&AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}});
+/* діагностика: помилка JS показується на екрані */
+addEventListener('error',e=>{try{toast('Помилка: '+(e.message||e)+' @'+(e.lineno||''),8000)}catch(_){}});
+addEventListener('unhandledrejection',e=>{try{toast('Помилка: '+((e.reason&&e.reason.message)||e.reason),8000)}catch(_){}});
 const sfx={click:()=>tone(720,.06,'square',.04),ok:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.07,i*.08))},bad:()=>tone(170,.28,'sawtooth',.07,0,-90),
  win:()=>{[392,523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.22,'square',.06,i*.1))},heal:()=>{[440,554,659,880].forEach((f,i)=>tone(f,.2,'sine',.08,i*.07))},leaf:()=>{tone(880,.1,'sine',.08);tone(1320,.25,'sine',.08,.08)},warp:()=>tone(80,1.3,'sawtooth',.08,0,900)};
 
@@ -804,7 +838,7 @@ function openZone(zid){
     const lock=m.need&&!S.done[m.need];const dn=S.done[m.id];
     const c=el('div','mc'+(dn?' done':'')+(lock?' lock':''),`<div class="im"><span class="emo">${m.e}</span><div class="st">${dn?'ПРОЙДЕНО':lock?'ЗАКРИТО':'НОВА'}</div></div><div class="tx"><b>${m.t}${m.legend?'<span class="tag">ЛЕГЕНДА</span>':''}</b><span>${m.who}</span></div>`);
     c.style.animationDelay=i*.07+'s';setBg(c.querySelector('.im'),`images/${m.id}.jpg`);
-    c.onclick=()=>{sfx.click();if(lock){toast('Спершу проведи годинник часу');return}openMission(m)};gr.appendChild(c)});
+    c.onclick=()=>{sfx.click();if(lock){toast('Спершу проведи годинник часу');return}if(dn){toast('✓ Цю місію вже пройдено');return}openMission(m)};gr.appendChild(c)});
   $('#zBack').onclick=()=>{sfx.click();goMap()};
   show('sZone');
 }
@@ -817,6 +851,7 @@ function endGame(){if(S.cleanup){try{S.cleanup()}catch(e){}S.cleanup=null}}
 function setAv(node,key,fb){probe('images/'+key,u=>{node.style.background=`url("${u}") center 18%/cover no-repeat`;node.textContent=''},()=>{if(fb)setAv(node,fb)})}
 const NPCAV={tato:'p-tato',mama:'p-mama',danya:'p-danya',andriy:'p-andriy',olya:'p-olya',vitya:'p-vitya',natasha:'p-natasha',valera:'p-valera',lyuba:'p-lyuba',nina:'p-nina',valent:'p-valent',galya:'p-galya',xmas:'p-vitya',green:'p-mama'};
 function bonus(m,s){if(S.bonus[m.id])return;S.bonus[m.id]=s;S.stats[s]=Math.min(100,S.stats[s]+2);sfx.leaf();renderHud();toast('+2 '+STATNAME[s]+' за відповідь');save()}
+function fitScroll(mb){const says=mb.querySelectorAll('.say');const last=says[says.length-1];const max=mb.scrollHeight-mb.clientHeight;mb.scrollTop=last?Math.max(0,Math.min(max,last.offsetTop-mb.offsetTop-10)):max}
 function openMission(m){
   endGame();
   openOverlay(`<div class="modal"><div class="scene" id="scn"><div class="big">${m.e}</div><div class="ti"><small>${m.place}${m.legend?' · легенда':''}</small><h3>${m.t}</h3></div></div><div class="body" id="mb"></div></div>`);
@@ -834,10 +869,10 @@ function openMission(m){
       mb.insertBefore(my,rps);setAv(my.querySelector('.av'),'p-me','hero');
       bonus(m,s);
       const npc=el('div','say',`<div class="av">${m.av}</div><div class="bub"><b>${m.who}</b><span class="rr"></span></div>`);
-      mb.insertBefore(npc,rps);if(NPCAV[m.id])setAv(npc.querySelector('.av'),NPCAV[m.id]);mb.scrollTop=mb.scrollHeight;
-      typewrite(npc.querySelector('.rr'),r,()=>{const g=el('button','btn','<span>Почати місію</span>');g.style.margin='10px 0 0 58px';g.onclick=()=>{sfx.click();startGame(m)};rps.appendChild(g);mb.scrollTop=mb.scrollHeight})};
-    rps.appendChild(b)});mb.scrollTop=mb.scrollHeight});
-  const cl=el('button','btn ghost','<span>✕ На карту</span>');cl.style.cssText='position:absolute;right:16px;top:14px;z-index:5;padding:8px 18px;font-size:12px';cl.onclick=()=>{endGame();closeOverlay()};$('.modal').appendChild(cl);
+      mb.insertBefore(npc,rps);if(NPCAV[m.id])setAv(npc.querySelector('.av'),NPCAV[m.id]);fitScroll(mb);
+      typewrite(npc.querySelector('.rr'),r,()=>{const g=el('button','btn','<span>Почати місію</span>');g.style.margin='10px 0 0 58px';g.onclick=()=>{sfx.click();startGame(m)};rps.appendChild(g);fitScroll(mb)})};
+    rps.appendChild(b)});fitScroll(mb)});
+  const cl=el('button','btn ghost','<span>✕ На карту</span>');cl.style.cssText='position:absolute;left:16px;top:14px;z-index:5;padding:8px 18px;font-size:12px';cl.onclick=()=>{endGame();closeOverlay()};$('.modal').appendChild(cl);
 }
 function startGame(m){
   const mb=$('#mb');mb.innerHTML=`<div class="gm"><div class="ins">${m.how}</div><div id="gbox" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px"></div></div>`;
